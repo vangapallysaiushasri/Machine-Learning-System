@@ -216,28 +216,35 @@ with submission:
         description = st.text_area("Project description *", height=120)
         objectives = st.text_area("Objectives *", height=90)
         competitors = st.text_area("Known competitors (optional)", height=80)
-        submitted = st.form_submit_button("Save project", type="primary")
+        project_payload = {
+            "project_name": project_name.strip(),
+            "project_type": project_type,
+            "industry": industry.strip(),
+            "business_model": None if business_model == "Not specified" else business_model,
+            "target_market": target_market.strip() or None,
+            "budget": budget,
+            "description": description.strip(),
+            "objectives": objectives.strip(),
+            "competitors": competitors.strip() or None,
+        }
+        submission_fingerprint = json.dumps(project_payload, sort_keys=True)
+        already_submitted = st.session_state.get("last_project_submission") == submission_fingerprint
+        submitted = st.form_submit_button("Project already saved" if already_submitted else "Save project", type="primary", disabled=already_submitted)
 
     if submitted:
         missing = [label for label, value in [("project name", project_name), ("industry", industry), ("description", description), ("objectives", objectives)] if not value.strip()]
         if missing:
             st.warning("Please fill in: " + ", ".join(missing))
         else:
-            result = api("POST", "/projects", json={
-                "project_name": project_name.strip(),
-                "project_type": project_type,
-                "industry": industry.strip(),
-                "business_model": None if business_model == "Not specified" else business_model,
-                "target_market": target_market.strip() or None,
-                "budget": budget,
-                "description": description.strip(),
-                "objectives": objectives.strip(),
-                "competitors": competitors.strip() or None,
-            })
+            result = api("POST", "/projects", json=project_payload)
             if result and result.get("project_id"):
                 project_id = result["project_id"]
+                st.session_state["last_project_submission"] = submission_fingerprint
                 st.session_state["selected_project_id"] = project_id
-                st.success(f"Project saved with ID {project_id}.")
+                if result.get("already_exists"):
+                    st.info(f"This exact submission already exists as project {project_id}; opening it instead of creating a duplicate.")
+                else:
+                    st.success(f"Project saved with ID {project_id}.")
                 st.rerun()
 
 with history:
