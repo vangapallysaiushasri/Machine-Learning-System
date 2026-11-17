@@ -120,11 +120,21 @@ def show_report(report):
                 for competitor in competitors:
                     if isinstance(competitor, dict):
                         st.markdown(f"#### {competitor.get('name', 'Competitor')}")
-                        if competitor.get("website"):
-                            st.markdown(f"[Website]({competitor['website']})")
-                        st.write(competitor.get("product", ""))
+                        website = competitor.get("website")
+                        if website and str(website).lower().startswith(("https://", "http://")):
+                            st.markdown(f"[Website]({website})")
+                        elif website:
+                            st.caption(f"Website: {website}")
+                        if competitor.get("product"):
+                            st.write(competitor["product"])
                         fields = {k.replace("_", " ").title(): v for k, v in competitor.items() if k not in {"name", "website", "product"} and v not in (None, "")}
-                        st.json(fields, expanded=False)
+                        for label, value in fields.items():
+                            if isinstance(value, list):
+                                if value:
+                                    st.markdown(f"**{label}:**")
+                                    show_items(value, label)
+                            else:
+                                st.markdown(f"- **{label}:** {value}")
                     else:
                         st.write(competitor)
             else:
