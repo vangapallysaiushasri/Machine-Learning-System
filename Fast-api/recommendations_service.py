@@ -1,7 +1,7 @@
 import json
 import os
 
-from gemini_service import client
+from gemini_service import get_client
 
 REQUIRED_KEYS = ["recommendation_text", "expected_benefit", "priority"]
 PRIORITIES = ["High", "Medium", "Low"]
@@ -52,7 +52,7 @@ def generate_recommendations(project, swot):
     }}
     """
 
-    response = client.models.generate_content(
+    response = get_client().models.generate_content(
         model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
         contents=prompt,
         config={"response_mime_type": "application/json"}
@@ -71,4 +71,3 @@ def generate_recommendations(project, swot):
             raise ValueError(f"Invalid priority: {item['priority']}")
 
     return items
-    

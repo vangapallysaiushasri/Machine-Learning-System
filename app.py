@@ -84,6 +84,23 @@ def show_report(report):
     st.subheader(f"📡 {project.get('project_name', 'Project analysis')}")
     st.caption("Market estimates and AI generated analysis should be checked against their cited sources.")
 
+    risk = api("GET", f"/projects/{project.get('id')}/risk-assessment") if project.get("id") is not None else None
+    if risk:
+        st.markdown("### Startup risk assessment")
+        score_col, level_col = st.columns(2)
+        score_col.metric("Risk indicator score", f"{risk['risk_score']}/100")
+        level_col.metric("Risk indicator", risk["risk_level"])
+        st.progress(risk["risk_score"] / 100)
+        with st.expander("Risk factors and suggested actions", expanded=True):
+            if risk.get("factors"):
+                for factor in risk["factors"]:
+                    st.markdown(f"**{factor['factor']} (+{factor['points']} points)**")
+                    st.write(factor["reason"])
+                    st.caption(f"Suggested action: {factor['recommended_action']}")
+            else:
+                st.success("No risk indicators were found from the information currently available.")
+            st.caption(risk["disclaimer"])
+
     if market:
         st.markdown("### Market and competitor analysis")
         left, right = st.columns(2)

@@ -1,24 +1,49 @@
-# Machine-Learning-System
-Failure Prediction AI - Startup & Project Risk Analyzer
+# Failure Prediction AI — Startup & Project Risk Analyzer
 
-## Market and competitor analysis
+This repository contains a Streamlit frontend and a FastAPI backend. The backend stores projects and analyses in SQLite by default; set `DATABASE_URL` to use PostgreSQL instead.
 
-The backend generates market intelligence for an existing project with:
+## Run locally on Windows
 
-```text
-POST /projects/{project_id}/market-analysis
-GET  /projects/{project_id}/market-analysis
-```
+1. Install Python 3.10 or newer.
+2. From the repository folder, create an environment and install the project dependencies:
 
-Each generated analysis stores:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   ```
 
-- market overview and target customers;
-- opportunities, challenges, and industry trends as structured items;
-- competitor profiles with product, website, target segments, pricing, strengths,
-  weaknesses, and differentiators;
-- evidence labels (`verified`, `estimate`, or `assumption`) and traceable source
-  names and URLs.
+3. Optional: copy `Fast-api/.env.example` to `Fast-api/.env` and set `GEMINI_API_KEY` to enable Gemini powered market analysis, SWOT, and recommendations. Project submission and the heuristic risk indicator work without a Gemini key.
+4. In the first terminal, start the API:
 
-The endpoint rejects invalid or incomplete model output before it is persisted.
-The `DATABASE_URL` configuration must point to a PostgreSQL database before
-starting the FastAPI application.
+   ```powershell
+   cd Fast-api
+   python -m uvicorn main:app --reload
+   ```
+
+5. In a second terminal, from the repository folder, start the frontend:
+
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   streamlit run app.py
+   ```
+
+The frontend uses `http://localhost:8000` by default. Set `API_URL` if the backend runs elsewhere. The FastAPI docs are at `http://localhost:8000/docs`.
+
+## Features
+
+- Submit and list startup or project ideas.
+- Generate market and competitor analysis, SWOT analysis, and prioritized recommendations with Gemini.
+- Review a transparent startup risk indicator based on project completeness and available market/SWOT findings.
+- Download a project report as JSON.
+
+The risk indicator is a rule-based heuristic for demonstration. It is not a trained failure prediction model and its score is not the probability that a startup will fail. AI generated findings can be incorrect; review source links and assumptions.
+
+## Backend API
+
+- `POST /projects` and `GET /projects`
+- `POST /projects/{project_id}/market-analysis` and `GET /projects/{project_id}/market-analysis`
+- `GET /projects/{project_id}/risk-assessment`
+- `POST` and `GET /projects/{project_id}/swot`
+- `POST` and `GET /projects/{project_id}/recommendations`
+- `GET /projects/{project_id}/report`

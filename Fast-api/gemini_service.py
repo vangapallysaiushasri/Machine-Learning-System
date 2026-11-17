@@ -2,13 +2,19 @@ import json
 import os
 
 from dotenv import load_dotenv
-from google import genai
 
 load_dotenv()
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+def get_client():
+    """Create the Gemini client only when an AI feature is requested."""
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("Set GEMINI_API_KEY in Fast-api/.env to use AI analysis features.")
+    try:
+        from google import genai
+    except ImportError as exc:
+        raise RuntimeError("Install the project dependencies to use Gemini AI features.") from exc
+    return genai.Client(api_key=api_key)
 
 REQUIRED_ANALYSIS_KEYS = {
     "market_overview",
@@ -102,7 +108,7 @@ def generate_market_analysis(project):
     in the relevant field. Keep estimates and assumptions clearly labeled.
     """
 
-    response = client.models.generate_content(
+    response = get_client().models.generate_content(
         model=os.getenv(
             "GEMINI_MODEL",
             "gemini-3.8-flash"

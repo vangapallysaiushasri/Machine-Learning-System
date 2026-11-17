@@ -1,7 +1,7 @@
 import json
 import os
 
-from gemini_service import client
+from gemini_service import get_client
 
 SWOT_KEYS = ["strengths", "weaknesses", "opportunities", "threats"]
 
@@ -52,7 +52,7 @@ def generate_swot(project, market):
     }}
     """
 
-    response = client.models.generate_content(
+    response = get_client().models.generate_content(
         model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
         contents=prompt,
         config={"response_mime_type": "application/json"}
@@ -65,4 +65,3 @@ def generate_swot(project, market):
         raise ValueError(f"Gemini response missing: {', '.join(missing)}")
 
     return swot
-    
