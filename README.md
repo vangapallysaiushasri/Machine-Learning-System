@@ -13,7 +13,7 @@ This repository contains a Streamlit frontend and a FastAPI backend. The backend
    python -m pip install -r requirements.txt
    ```
 
-3. Optional: copy `Fast-api/.env.example` to `Fast-api/.env` and set `GEMINI_API_KEY` to enable Gemini powered market analysis, SWOT, and recommendations. Project submission and the heuristic risk indicator work without a Gemini key.
+3. Optional: copy `Fast-api/.env.example` to `Fast-api/.env` and set `GEMINI_API_KEY` to enable Gemini powered market analysis, SWOT, and recommendations. Without a key, market analysis and SWOT return clearly labeled local demo drafts based only on submitted details; project submission and the risk indicator also work without a key.
 4. In the first terminal, start the API:
 
    ```powershell
@@ -37,7 +37,7 @@ The frontend uses `http://localhost:8000` by default. Set `API_URL` if the backe
 - Review a transparent startup risk indicator based on project completeness and available market/SWOT findings.
 - Download a project report as JSON.
 
-The risk indicator is a rule-based heuristic for demonstration. It is not a trained failure prediction model and its score is not the probability that a startup will fail. AI generated findings can be incorrect; review source links and assumptions.
+The risk indicator is a rule-based heuristic for demonstration. It is not a trained failure prediction model and its score is not the probability that a startup will fail. Keyless market and SWOT drafts contain no verified market facts or external research. AI generated findings can be incorrect; review source links and assumptions.
 
 ## Backend API
 

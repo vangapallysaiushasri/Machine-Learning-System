@@ -7,7 +7,7 @@ load_dotenv()
 
 def get_client():
     """Create the Gemini client only when an AI feature is requested."""
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Set GEMINI_API_KEY in Fast-api/.env to use AI analysis features.")
     try:
@@ -15,6 +15,65 @@ def get_client():
     except ImportError as exc:
         raise RuntimeError("Install the project dependencies to use Gemini AI features.") from exc
     return genai.Client(api_key=api_key)
+
+
+def generate_local_market_analysis(project):
+    """Build a source-free demo draft without presenting guesses as market facts."""
+    competitor_names = [
+        name.strip()
+        for name in (project.competitors or "").replace(";", ",").split(",")
+        if name.strip()
+    ]
+    competitors = [
+        {
+            "name": name,
+            "website": "Not verified",
+            "product": "Not verified from an external source",
+            "target_segments": [],
+            "pricing": "Not verified",
+            "strengths": [],
+            "weaknesses": [],
+            "differentiators": [],
+            "evidence_type": "assumption",
+            "source_urls": [],
+        }
+        for name in competitor_names
+    ]
+    challenges = [
+        {
+            "challenge": "Customer demand has not been validated with interviews, pilot results, or sales data.",
+            "evidence_type": "assumption",
+            "source_urls": [],
+        },
+        {
+            "challenge": "This demo has no external market sizing or independently verified competitor research.",
+            "evidence_type": "assumption",
+            "source_urls": [],
+        },
+    ]
+    if not competitor_names:
+        challenges.append({
+            "challenge": "No competitor names were supplied in the project submission.",
+            "evidence_type": "assumption",
+            "source_urls": [],
+        })
+
+    return {
+        "market_overview": (
+            "LOCAL DEMO DRAFT: This is a checklist based only on submitted project details. "
+            "No live market research, market-size estimates, or external sources were used."
+        ),
+        "target_customers": project.target_market or "Not specified in the project submission.",
+        "market_opportunities": [{
+            "opportunity": "Test the stated customer problem with interviews or a small pilot before investing further.",
+            "evidence_type": "assumption",
+            "source_urls": [],
+        }],
+        "market_challenges": challenges,
+        "competitors": competitors,
+        "industry_trends": [],
+        "sources": [],
+    }
 
 REQUIRED_ANALYSIS_KEYS = {
     "market_overview",
@@ -28,6 +87,11 @@ REQUIRED_ANALYSIS_KEYS = {
 
 
 def generate_market_analysis(project):
+
+    # Keep the endpoint usable for a local demo when no credential is configured.
+    # The returned draft clearly says it contains no verified market research.
+    if not os.getenv("GEMINI_API_KEY", "").strip():
+        return generate_local_market_analysis(project)
 
     prompt = f"""
     You are an expert market research analyst.

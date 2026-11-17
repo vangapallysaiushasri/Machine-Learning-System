@@ -82,7 +82,7 @@ def show_report(report):
     recommendations = report.get("recommendations") or []
 
     st.subheader(f"📡 {project.get('project_name', 'Project analysis')}")
-    st.caption("Market estimates and AI generated analysis should be checked against their cited sources.")
+    st.caption("Review the evidence labels and assumptions in each analysis before relying on it.")
 
     risk = api("GET", f"/projects/{project.get('id')}/risk-assessment") if project.get("id") is not None else None
     if risk:
