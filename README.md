@@ -13,7 +13,7 @@ This repository contains a Streamlit frontend and a FastAPI backend. The backend
    python -m pip install -r requirements.txt
    ```
 
-3. Optional: copy `Fast-api/.env.example` to `Fast-api/.env` and set `GEMINI_API_KEY` to enable Gemini powered market analysis, SWOT, and recommendations. Project submission and the heuristic risk indicator work without a Gemini key.
+3. Optional: copy `Fast-api/.env.example` to `Fast-api/.env` and set `GEMINI_API_KEY` to enable Gemini powered market analysis, SWOT, and recommendations. Without a key, market analysis returns a clearly labeled local demo draft with no verified research; project submission and the heuristic risk indicator work without a Gemini key.
 4. In the first terminal, start the API:
 
    ```powershell
