@@ -43,8 +43,21 @@ def create_project(
     db: Session = Depends(get_db)
 ):
 
+    project_data = project.model_dump()
+    duplicate = db.query(Project).filter(
+        *(getattr(Project, field) == value for field, value in project_data.items())
+    ).first()
+
+    if duplicate:
+        return {
+            "message": "This exact project was already submitted; existing project returned",
+            "project_id": duplicate.id,
+            "project_name": duplicate.project_name,
+            "already_exists": True,
+        }
+
     new_project = Project(
-        **project.model_dump()
+        **project_data
     )
 
     db.add(new_project)

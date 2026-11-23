@@ -10,6 +10,30 @@ PRIORITIES = ["High", "Medium", "Low"]
 def generate_recommendations(project, swot):
     """Ask Gemini for prioritized recommendations based on the project and its SWOT."""
 
+    if not os.getenv("GEMINI_API_KEY", "").strip():
+        return [
+            {
+                "recommendation_text": "LOCAL HEURISTIC: Interview people in the stated target market and test whether the problem is important to them.",
+                "expected_benefit": "Collects customer evidence before significant product or marketing spend.",
+                "priority": "High",
+            },
+            {
+                "recommendation_text": "LOCAL HEURISTIC: Run a small pilot with clear measures for adoption, repeat use, and customer feedback.",
+                "expected_benefit": "Shows whether the proposed solution works for real users and what needs to change.",
+                "priority": "High",
+            },
+            {
+                "recommendation_text": "LOCAL HEURISTIC: Break the submitted budget into development, operating, and contingency costs.",
+                "expected_benefit": "Makes funding assumptions and possible runway gaps easier to review.",
+                "priority": "Medium",
+            },
+            {
+                "recommendation_text": "LOCAL HEURISTIC: Verify competitor products and pricing from public, reliable sources before choosing differentiators.",
+                "expected_benefit": "Replaces assumptions about competitors with evidence the team can cite.",
+                "priority": "Medium",
+            },
+        ]
+
     swot_context = json.dumps({
         "strengths": swot.strengths,
         "weaknesses": swot.weaknesses,

@@ -46,7 +46,7 @@ def generate_local_market_analysis(project):
             "source_urls": [],
         },
         {
-            "challenge": "No external market sizing or independently verified competitor research is available.",
+            "challenge": "This demo has no external market sizing or independently verified competitor research.",
             "evidence_type": "assumption",
             "source_urls": [],
         },
@@ -60,12 +60,12 @@ def generate_local_market_analysis(project):
 
     return {
         "market_overview": (
-            "LOCAL DEMO DRAFT: This checklist uses only submitted project details. "
+            "LOCAL DEMO DRAFT: This is a checklist based only on submitted project details. "
             "No live market research, market-size estimates, or external sources were used."
         ),
         "target_customers": project.target_market or "Not specified in the project submission.",
         "market_opportunities": [{
-            "opportunity": "Validate the stated customer problem with interviews or a small pilot.",
+            "opportunity": "Test the stated customer problem with interviews or a small pilot before investing further.",
             "evidence_type": "assumption",
             "source_urls": [],
         }],
@@ -74,7 +74,6 @@ def generate_local_market_analysis(project):
         "industry_trends": [],
         "sources": [],
     }
-
 
 REQUIRED_ANALYSIS_KEYS = {
     "market_overview",
@@ -89,6 +88,8 @@ REQUIRED_ANALYSIS_KEYS = {
 
 def generate_market_analysis(project):
 
+    # Keep the endpoint usable for a local demo when no credential is configured.
+    # The returned draft clearly says it contains no verified market research.
     if not os.getenv("GEMINI_API_KEY", "").strip():
         return generate_local_market_analysis(project)
 
