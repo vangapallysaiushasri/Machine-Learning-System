@@ -1,7 +1,7 @@
 from sqlalchemy import (
     Column, Integer, String,
     Text, Float, ForeignKey,
-    JSON, DateTime
+    JSON, DateTime, func
 )
 from sqlalchemy.sql import func
 
@@ -141,4 +141,13 @@ class FeasibilityAssessment(Base):
     feasibility_score = Column(Float)
     feasibility_level = Column(String(20))
     explanation = Column(Text)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+class MitigationStrategy(Base):
+    __tablename__ = "mitigation_strategies"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"))
+    summary = Column(Text)
+    strategies = Column(JSON)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
