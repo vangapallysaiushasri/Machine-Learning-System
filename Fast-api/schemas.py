@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Annotated, Optional
 
 
 
@@ -34,3 +34,11 @@ class StartupCreate(BaseModel):
     objectives: Optional[str] = None
     competitors: Optional[str] = None
     resources: Optional[str] = None
+
+
+class AgentAnalysisRequest(BaseModel):
+    code_sample: str = Field(min_length=1, max_length=20000)
+    calculations: list[Annotated[str, Field(min_length=1, max_length=160)]] = Field(
+        min_length=1,
+        max_length=10,
+    )
