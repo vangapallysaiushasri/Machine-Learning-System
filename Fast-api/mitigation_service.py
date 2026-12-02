@@ -7,16 +7,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
-
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 STRATEGY_KEYS = ["mitigation_strategy", "action_steps", "expected_outcome"]
 
 
 def identify_risks_to_reduce(risk_rows):
+    """Step 1: keep only the high-priority risks, highest score first."""
 
     high = [r for r in risk_rows if (r.priority_level or "").strip().lower() == "high"]
     high.sort(key=lambda r: r.risk_score, reverse=True)
@@ -34,6 +31,7 @@ def identify_risks_to_reduce(risk_rows):
 
 def generate_mitigation(project, risk_rows):
 
+    # Step 1: collect the high-priority risks
     risks = identify_risks_to_reduce(risk_rows)
 
     if not risks:
@@ -52,6 +50,7 @@ def generate_mitigation(project, risk_rows):
         "description": project.description,
     }
 
+    # Step 2: send these risks to the AI to develop mitigation strategies
     prompt = f"""
     You are an expert risk management consultant.
 
@@ -78,6 +77,8 @@ def generate_mitigation(project, risk_rows):
     }}
     """
 
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
     response = client.models.generate_content(
         model=MODEL,
         contents=prompt,
@@ -87,6 +88,7 @@ def generate_mitigation(project, risk_rows):
         )
     )
 
+    # Step 3: check the AI reply and attach each strategy to its risk
     result = json.loads(response.text)
     items = result.get("strategies")
 
@@ -99,6 +101,7 @@ def generate_mitigation(project, risk_rows):
         if missing:
             raise ValueError(f"Strategy missing: {', '.join(missing)}")
 
+        # Category, score and priority come from the risk assessment, not from the AI
         strategies.append({
             "risk_category": risk["category"],
             "risk_score": risk["score"],
